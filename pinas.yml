@@ -12,6 +12,7 @@
     - { role: compose_stacks, tags: containers }
     - { role: syncthing, tags: syncthing }
     - { role: raspi_reset, tags: raspi-reset }
+    - { role: scw, tags: scw }
     # - { role: nextcloud, tags: nextcloud }
 
   pre_tasks:

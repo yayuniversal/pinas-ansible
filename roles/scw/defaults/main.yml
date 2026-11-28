@@ -1,0 +1,9 @@
+---
+scw_manage_config: false
+scw_access_key:
+scw_secret_key:
+scw_default_organization_id:
+scw_default_project_id:
+scw_default_region:
+scw_default_zone:
+scw_send_telemetry: false

@@ -1,0 +1,7 @@
+access_key: {{ scw_access_key }}
+secret_key: {{ scw_secret_key }}
+default_organization_id: {{ scw_default_organization_id }}
+default_project_id: {{ scw_default_project_id }}
+default_region: {{ scw_default_region }}
+default_zone: {{ scw_default_zone }}
+send_telemetry: {{ scw_send_telemetry | to_yaml }}

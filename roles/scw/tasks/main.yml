@@ -1,0 +1,20 @@
+---
+- name: Download scaleway cli
+  become: yes
+  shell:
+    cmd: curl https://cli.scaleway.com/ | sh
+    creates: /usr/local/bin/scw
+
+- block:
+    - name: Create ~/.config/scw folder
+      file:
+        path: ~/.config/scw
+        state: directory
+        mode: 0700
+
+    - name: Copy scw config file to ~/.config/scw/config.yaml
+      template:
+        src: config.yaml
+        dest: ~/.config/scw/config.yaml
+        mode: 0600
+  when: scw_manage_config
