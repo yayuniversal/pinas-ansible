@@ -1,0 +1,33 @@
+---
+- name: Write domain update script to /usr/local/sbin/scw-domain-update
+  copy:
+    content: |
+      #!/bin/bash
+      scw dns record set {{ main_domain }} name=vpn values.0=auto.vpn type=CNAME
+      scw dns record set {{ main_domain }} name=auto.vpn values.0=$(curl -s api4.ipify.org) ttl=60 type=A
+      scw dns record set {{ main_domain }} name=auto.vpn values.0=$(curl -s api6.ipify.org) ttl=60 type=AAAA
+      scw dns record set {{ main_domain }} name=ipv4.vpn values.0=$(curl -s api4.ipify.org) ttl=60 type=A
+      scw dns record set {{ main_domain }} name=ipv6.vpn values.0=$(curl -s api6.ipify.org) ttl=60 type=AAAA
+    dest: /usr/local/sbin/scw-domain-update
+    owner: root
+    group: root
+    mode: 0750
+
+- name: Add /usr/local/bin to PATH for the scw-domain-update crontab file
+  cron:
+    env: yes
+    user: root
+    name: PATH
+    value: /usr/local/bin:/usr/bin:/bin
+    cron_file: scw-domain-update
+
+- name: Add cron job to call scw-domain-update every 5min
+  cron:
+    name: scw-domain-update
+    user: root
+    day: "*"
+    hour: "*"
+    minute: "*/5"
+    job: /usr/local/sbin/scw-domain-update
+    state: present
+    cron_file: scw-domain-update
