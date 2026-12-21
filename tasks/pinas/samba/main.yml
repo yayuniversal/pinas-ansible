@@ -1,8 +1,14 @@
 ---
+- name: Create the smbshare group
+  group:
+    name: smbshare
+    gid: 5000
+    state: present
+
 - name: Create UNIX groups
   group:
     name: "{{ item.groupname }}"
-    gid: "{{ item.group.gid }}"
+    gid: "{{ item.group.gid | default(omit) }}"
     state: present
   loop: "{{ unix_groups | dict2items(key_name='groupname', value_name='group') }}"
   loop_control:
@@ -11,9 +17,9 @@
 - name: Create UNIX users
   user:
     name: "{{ item.username }}"
-    uid: "{{ item.user.uid }}"
-    group: "{{ item.user.group }}"
-    groups: "{{ item.user.groups | default(omit) }}"
+    uid: "{{ item.user.uid | default(omit) }}"
+    group: "{{ item.user.group | default(omit) }}"
+    groups: "{{ (item.user.groups | default(['smbshare'])) + user_groups }}"
     shell: "{{ item.user.shell | default('/usr/sbin/nologin') }}"
     home: "{{ item.user.home | default('/nas/users/' + item.username) }}"
     skeleton: /dev/null
@@ -22,6 +28,25 @@
   loop: "{{ users | dict2items(key_name='username', value_name='user') }}"
   loop_control:
     label: "{{ item.username }}"
+  vars:
+    user_groups: >-
+      {{ unix_groups | dict2items(key_name='name', value_name='group')
+        | selectattr('group.members', 'defined')
+        | selectattr('group.members', 'contains', item.username)
+        | map(attribute='name') | list }}
+
+- name: Set directory permissions for shares
+  file:
+    state: directory
+    path: "{{ share.path }}"
+    owner: root
+    group: smbshare
+    mode: '2770'
+  loop: "{{ shares }}"
+  loop_control:
+    label: "{{ share.path }}"
+    loop_var: share
+  when: share.path.startswith('/nas/shares')
 
 - name: Install samba
   apt:
@@ -36,7 +61,7 @@
     group: root
     mode: 0644
     validate: testparm -s %s
-  register: smb_config_file
+  register: _smb_config_file
 
 - name: Create Samba users and set passwords
   # NOTE: Task will report as OK (no change) if user already exists, even if password is changed
@@ -53,4 +78,4 @@
   service:
     name: smbd
     state: restarted
-  when: smb_config_file.changed
+  when: _smb_config_file.changed

@@ -7,14 +7,20 @@
     map to guest = never
     browseable = yes
     guest ok = no
-    server smb encrypt = desired
+    server smb encrypt = required
     access based share enum = yes
+    server min protocol = SMB3_02
+    client min protocol = SMB3
+    store dos attributes = yes
+    map archive = no
+    map hidden  = no
+    map system  = no
 
     # macOS / iOS compatibility
     vfs objects = fruit streams_xattr 
     fruit:aapl = yes
     fruit:nfs_aces = no
-    ; fruit:model = Xserve
+    fruit:model = Xserve
     ; fruit:encoding = native
     ; fruit:resource = stream
     ; fruit:metadata = stream
@@ -39,9 +45,10 @@
     guest ok = {{ share.guest_ok | default(False) | ternary('yes', 'no') }}
     create mask = {{ share.create_mask | default('0660') }}
     directory mask = {{ share.directory_mask | default('0770') }}
-    force create mode = {{ share.force_create_mode | default('0660') }}
-    force directory mode = {{ share.force_directory_mode | default('0770') }}
+    force create mode = {{ share.force_create_mode | default('0640') }}
+    force directory mode = {{ share.force_directory_mode | default('2750') }}
     inherit permissions = {{ share.inherit_permissions | default('yes') }}
+    force group = {{ share.force_group | default('smbshare') }}
     valid users = {{ share.users | default([]) | join(', ') }}
 {% if share.allow_hosts is defined %}
     hosts allow = {{ share.allow_hosts | join(', ') }}
