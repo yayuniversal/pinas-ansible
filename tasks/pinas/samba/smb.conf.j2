@@ -16,14 +16,23 @@
     map hidden  = no
     map system  = no
 
+    vfs objects = shadow_copy2 fruit streams_xattr
+
     # macOS / iOS compatibility
-    vfs objects = fruit streams_xattr 
     fruit:aapl = yes
     fruit:nfs_aces = no
     fruit:model = Xserve
     ; fruit:encoding = native
     ; fruit:resource = stream
     ; fruit:metadata = stream
+
+    # Microsoft Shadow Copy
+    shadow:snapdir    = .zfs/snapshot
+    shadow:snapprefix = autosnap
+    shadow:delimiter  = _
+    shadow:format     = _%Y-%m-%d_%H:%M:%S
+    shadow:localtime  = no
+    shadow:sort       = desc
 
 [homes]
     read only = no
